@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RepoLens.Api/RepoLens.Api.csproj" />
+    <Project Path="src/RepoLens.Application/RepoLens.Application.csproj" />
+    <Project Path="src/RepoLens.Domain/RepoLens.Domain.csproj" />
+    <Project Path="src/RepoLens.Infrastructure/RepoLens.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RepoLens.Tests/RepoLens.Tests.csproj" />
+  </Folder>
+</Solution>
