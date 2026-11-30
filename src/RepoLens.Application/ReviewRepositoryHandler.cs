@@ -60,9 +60,9 @@ public sealed class ReviewRepositoryHandler
                 f.Id,
                 f.Category.ToString(),
                 f.Severity.ToString(),
-                f.Title,
-                f.Detail,
-                f.Recommendation))
+                new LocalizedDto(f.Title.Es, f.Title.En),
+                new LocalizedDto(f.Detail.Es, f.Detail.En),
+                new LocalizedDto(f.Recommendation.Es, f.Recommendation.En)))
             .ToList(),
         new AiReviewDto(ai.Summary, ai.Priorities, ai.Enabled));
 }

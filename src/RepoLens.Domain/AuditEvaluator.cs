@@ -43,7 +43,7 @@ public sealed class AuditEvaluator
         var findings = outcomes
             .SelectMany(o => o.Findings)
             .OrderByDescending(f => f.Severity)
-            .ThenBy(f => f.Title)
+            .ThenBy(f => f.Id, StringComparer.Ordinal)
             .ToList();
 
         return new RepoAudit(snapshot, score, breakdown, findings);

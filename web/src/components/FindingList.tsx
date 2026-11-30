@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Finding, Severity } from "../api/client";
+import { useLang } from "../i18n";
 
 const severityColor: Record<Severity, string> = {
   High: "var(--color-critical)",
@@ -12,7 +13,24 @@ const severityOrder: Severity[] = ["High", "Medium", "Low", "Info"];
 
 type Filter = "All" | Severity;
 
+const categoryEs: Record<Finding["category"], string> = {
+  Testing: "Tests",
+  Structure: "Estructura",
+  Documentation: "Documentación",
+  Automation: "Automatización",
+  Dependencies: "Dependencias",
+  Hygiene: "Higiene",
+};
+
+const severityEs: Record<Severity, string> = {
+  High: "Alta",
+  Medium: "Media",
+  Low: "Baja",
+  Info: "Info",
+};
+
 export function FindingList({ findings }: { findings: Finding[] }) {
+  const { t, pick } = useLang();
   const [filter, setFilter] = useState<Filter>("All");
   const [expanded, setExpanded] = useState<string | null>(findings[0]?.id ?? null);
 
@@ -27,8 +45,8 @@ export function FindingList({ findings }: { findings: Finding[] }) {
   if (findings.length === 0) {
     return (
       <div className="border border-line bg-panel px-5 py-8 text-center">
-        <p className="text-[0.9rem] text-fg">No findings. This repository is in great shape.</p>
-        <p className="mt-1 font-mono text-[0.7rem] text-muted">Every rule awarded full points.</p>
+        <p className="text-[0.9rem] text-fg">{t("noFindingsTitle")}</p>
+        <p className="mt-1 font-mono text-[0.7rem] text-muted">{t("noFindingsSub")}</p>
       </div>
     );
   }
@@ -37,7 +55,7 @@ export function FindingList({ findings }: { findings: Finding[] }) {
     <div>
       <div className="flex flex-wrap items-center gap-1.5">
         <FilterChip active={filter === "All"} onClick={() => setFilter("All")}>
-          All <span className="tabular-nums opacity-60">{findings.length}</span>
+          {t("all")} <span className="tabular-nums opacity-60">{findings.length}</span>
         </FilterChip>
         {severityOrder.map((severity) => {
           const count = counts.get(severity) ?? 0;
@@ -49,7 +67,8 @@ export function FindingList({ findings }: { findings: Finding[] }) {
               onClick={() => setFilter(severity)}
               color={severityColor[severity]}
             >
-              {severity} <span className="tabular-nums opacity-60">{count}</span>
+              {pick({ es: severityEs[severity], en: severity })}{" "}
+              <span className="tabular-nums opacity-60">{count}</span>
             </FilterChip>
           );
         })}
@@ -73,13 +92,13 @@ export function FindingList({ findings }: { findings: Finding[] }) {
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-[0.9rem] text-fg">{finding.title}</span>
+                    <span className="text-[0.9rem] text-fg">{pick(finding.title)}</span>
                     <span className="font-mono text-[0.58rem] tracking-[0.1em] text-muted uppercase">
-                      {finding.category}
+                      {pick({ es: categoryEs[finding.category], en: finding.category })}
                     </span>
                   </span>
                   <span className="mt-0.5 block text-[0.8rem] leading-relaxed text-muted">
-                    {finding.detail}
+                    {pick(finding.detail)}
                   </span>
                 </span>
                 <svg
@@ -100,8 +119,11 @@ export function FindingList({ findings }: { findings: Finding[] }) {
                 style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
               >
                 <div className="overflow-hidden">
-                  <p className="mb-4 ml-5 border-l pl-3 text-[0.8rem] leading-relaxed text-fg/85" style={{ borderColor: severityColor[finding.severity] }}>
-                    {finding.recommendation}
+                  <p
+                    className="mb-4 ml-5 border-l pl-3 text-[0.8rem] leading-relaxed text-fg/85"
+                    style={{ borderColor: severityColor[finding.severity] }}
+                  >
+                    {pick(finding.recommendation)}
                   </p>
                 </div>
               </div>

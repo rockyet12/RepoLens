@@ -13,10 +13,12 @@ public interface IAuditNarrator
     Task<AiReview> NarrateAsync(RepoAudit audit, CancellationToken cancellationToken = default);
 }
 
-public sealed record AiReview(string Summary, IReadOnlyList<string> Priorities, bool Enabled)
+public sealed record AiReview(LocalizedDto Summary, LocalizedListDto Priorities, bool Enabled)
 {
     public static AiReview Disabled { get; } = new(
-        "AI review is not configured. Set the OpenAI API key to enable a written summary.",
-        Array.Empty<string>(),
+        new LocalizedDto(
+            "La revisión con IA no está configurada. Definí la API key de OpenAI para habilitar el resumen escrito.",
+            "AI review is not configured. Set the OpenAI API key to enable a written summary."),
+        new LocalizedListDto(Array.Empty<string>(), Array.Empty<string>()),
         false);
 }

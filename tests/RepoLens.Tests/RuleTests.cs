@@ -121,4 +121,27 @@ public class RuleTests
             Assert.InRange(outcome.EarnedPoints, 0, ScoreWeights.MaxFor(rule.Category));
         }
     }
+
+    [Fact]
+    public void Every_finding_text_is_present_in_both_languages()
+    {
+        var bare = SnapshotFactory.Create("src/a.cs");
+        var everything = SnapshotFactory.Create("src/a.cs", "README.md");
+
+        var findings = AuditEvaluator.DefaultRules
+            .SelectMany(rule => rule.Evaluate(bare).Findings)
+            .Concat(AuditEvaluator.DefaultRules.SelectMany(rule => rule.Evaluate(everything).Findings))
+            .ToList();
+
+        Assert.NotEmpty(findings);
+        foreach (var finding in findings)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(finding.Title.Es), $"{finding.Id} title.es");
+            Assert.False(string.IsNullOrWhiteSpace(finding.Title.En), $"{finding.Id} title.en");
+            Assert.False(string.IsNullOrWhiteSpace(finding.Detail.Es), $"{finding.Id} detail.es");
+            Assert.False(string.IsNullOrWhiteSpace(finding.Detail.En), $"{finding.Id} detail.en");
+            Assert.False(string.IsNullOrWhiteSpace(finding.Recommendation.Es), $"{finding.Id} rec.es");
+            Assert.False(string.IsNullOrWhiteSpace(finding.Recommendation.En), $"{finding.Id} rec.en");
+        }
+    }
 }

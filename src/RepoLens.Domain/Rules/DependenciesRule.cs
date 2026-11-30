@@ -19,13 +19,17 @@ public sealed class DependenciesRule : IAuditRule
         if (hasLockFile)
             points += 4;
         else
-            findings.Add(new Finding(
+            findings.Add(FindingFactory.Create(
                 "deps.no-lockfile",
                 Category,
                 FindingSeverity.Medium,
-                "No lock file",
-                "Dependency versions are not pinned by a lock file.",
-                "Commit the lock file so builds are reproducible."));
+                LocalizedText.Of("Sin archivo de lock", "No lock file"),
+                LocalizedText.Of(
+                    "Las versiones de dependencias no están fijadas por un archivo de lock.",
+                    "Dependency versions are not pinned by a lock file."),
+                LocalizedText.Of(
+                    "Commiteá el archivo de lock para que los builds sean reproducibles.",
+                    "Commit the lock file so builds are reproducible.")));
 
         var hasCentralVersioning =
             snapshot.HasFileNamed("Directory.Packages.props") ||
@@ -35,13 +39,17 @@ public sealed class DependenciesRule : IAuditRule
         if (hasCentralVersioning)
             points += 4;
         else
-            findings.Add(new Finding(
+            findings.Add(FindingFactory.Create(
                 "deps.no-central",
                 Category,
                 FindingSeverity.Low,
-                "No pinned toolchain",
-                "No central package or runtime version file was found.",
-                "Pin the SDK/runtime (.nvmrc, Directory.Packages.props) so everyone uses the same versions."));
+                LocalizedText.Of("Toolchain sin fijar", "No pinned toolchain"),
+                LocalizedText.Of(
+                    "No se encontró un archivo central de versiones de paquetes o runtime.",
+                    "No central package or runtime version file was found."),
+                LocalizedText.Of(
+                    "Fijá el SDK/runtime (.nvmrc, Directory.Packages.props) para que todos usen las mismas versiones.",
+                    "Pin the SDK/runtime (.nvmrc, Directory.Packages.props) so everyone uses the same versions.")));
 
         return new RuleOutcome(Category, Math.Min(points, max), findings);
     }

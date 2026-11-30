@@ -45,7 +45,9 @@ public sealed class OpenAiAuditNarrator : IAuditNarrator
                         content =
                             "You are a senior software engineer reviewing repositories. " +
                             "Be direct and concrete. Reply only with JSON matching " +
-                            "{\"summary\": string, \"priorities\": string[]}. " +
+                            "{\"summary\": {\"es\": string, \"en\": string}, " +
+                            "\"priorities\": {\"es\": string[], \"en\": string[]}}. " +
+                            "Write the same content in Spanish (es) and English (en). " +
                             "summary: 2-3 sentences. priorities: 3 short, ordered actions.",
                     },
                     new { role = "user", content = prompt },
@@ -78,24 +80,65 @@ public sealed class OpenAiAuditNarrator : IAuditNarrator
         {
             using var document = JsonDocument.Parse(content);
             var root = document.RootElement;
-            var summary = root.TryGetProperty("summary", out var s) ? s.GetString() ?? "" : "";
-            var priorities = new List<string>();
-            if (root.TryGetProperty("priorities", out var p) && p.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var item in p.EnumerateArray())
-                {
-                    var text = item.GetString();
-                    if (!string.IsNullOrWhiteSpace(text))
-                        priorities.Add(text);
-                }
-            }
+
+            var summary = ReadLocalized(root, "summary");
+            var priorities = ReadLocalizedList(root, "priorities");
 
             return new AiReview(summary, priorities, true);
         }
         catch (JsonException)
         {
-            return new AiReview(content.Trim(), Array.Empty<string>(), true);
+            var fallback = new LocalizedDto(content.Trim(), content.Trim());
+            return new AiReview(fallback, new LocalizedListDto(Array.Empty<string>(), Array.Empty<string>()), true);
         }
+    }
+
+    private static LocalizedDto ReadLocalized(JsonElement root, string key)
+    {
+        if (root.TryGetProperty(key, out var node) && node.ValueKind == JsonValueKind.Object)
+        {
+            var es = node.TryGetProperty("es", out var e) ? e.GetString() ?? "" : "";
+            var en = node.TryGetProperty("en", out var n) ? n.GetString() ?? "" : "";
+            return new LocalizedDto(es.Length > 0 ? es : en, en.Length > 0 ? en : es);
+        }
+
+        if (root.TryGetProperty(key, out var plain) && plain.ValueKind == JsonValueKind.String)
+        {
+            var text = plain.GetString() ?? "";
+            return new LocalizedDto(text, text);
+        }
+
+        return new LocalizedDto("", "");
+    }
+
+    private static LocalizedListDto ReadLocalizedList(JsonElement root, string key)
+    {
+        static List<string> ReadArray(JsonElement node)
+        {
+            var list = new List<string>();
+            if (node.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in node.EnumerateArray())
+                {
+                    var text = item.GetString();
+                    if (!string.IsNullOrWhiteSpace(text))
+                        list.Add(text);
+                }
+            }
+
+            return list;
+        }
+
+        if (root.TryGetProperty(key, out var node) && node.ValueKind == JsonValueKind.Object)
+        {
+            var es = node.TryGetProperty("es", out var e) ? ReadArray(e) : new List<string>();
+            var en = node.TryGetProperty("en", out var n) ? ReadArray(n) : new List<string>();
+            return new LocalizedListDto(
+                es.Count > 0 ? es : en,
+                en.Count > 0 ? en : es);
+        }
+
+        return new LocalizedListDto(Array.Empty<string>(), Array.Empty<string>());
     }
 
     private static string BuildPrompt(RepoAudit audit)

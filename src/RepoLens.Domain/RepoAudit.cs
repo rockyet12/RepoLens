@@ -4,9 +4,9 @@ public sealed record Finding(
     string Id,
     FindingCategory Category,
     FindingSeverity Severity,
-    string Title,
-    string Detail,
-    string Recommendation);
+    LocalizedText Title,
+    LocalizedText Detail,
+    LocalizedText Recommendation);
 
 public sealed record ScoreBreakdown(
     FindingCategory Category,

@@ -10,9 +10,10 @@ function scoreColor(score: number): string {
 type Props = {
   score: number;
   grade: string;
+  label: string;
 };
 
-export function ScoreDial({ score, grade }: Props) {
+export function ScoreDial({ score, grade, label }: Props) {
   const [shown, setShown] = useState(0);
   const radius = 78;
   const arcLength = Math.PI * radius;
@@ -63,7 +64,7 @@ export function ScoreDial({ score, grade }: Props) {
           {shown}
         </span>
         <span className="mt-1 font-mono text-[0.6rem] tracking-[0.22em] text-muted uppercase">
-          score / 100
+          {label}
         </span>
         <span
           className="mt-2 grid size-8 place-items-center border font-mono text-[0.8rem]"

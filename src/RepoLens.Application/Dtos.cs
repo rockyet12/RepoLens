@@ -1,5 +1,7 @@
 namespace RepoLens.Application;
 
+public sealed record LocalizedDto(string Es, string En);
+
 public sealed record AuditSummaryDto(
     string Repository,
     string DefaultBranch,
@@ -17,14 +19,16 @@ public sealed record FindingDto(
     string Id,
     string Category,
     string Severity,
-    string Title,
-    string Detail,
-    string Recommendation);
+    LocalizedDto Title,
+    LocalizedDto Detail,
+    LocalizedDto Recommendation);
 
 public sealed record AiReviewDto(
-    string Summary,
-    IReadOnlyList<string> Priorities,
+    LocalizedDto Summary,
+    LocalizedListDto Priorities,
     bool Enabled);
+
+public sealed record LocalizedListDto(IReadOnlyList<string> Es, IReadOnlyList<string> En);
 
 public sealed record AuditResultDto(
     AuditSummaryDto Summary,

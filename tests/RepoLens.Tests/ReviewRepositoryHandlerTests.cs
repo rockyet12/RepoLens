@@ -57,7 +57,12 @@ public class ReviewRepositoryHandlerTests
     [Fact]
     public async Task Includes_the_ai_review_when_the_narrator_succeeds()
     {
-        var review = new AiReview("Looks solid.", new[] { "Add tests", "Add CI" }, true);
+        var review = new AiReview(
+            new LocalizedDto("Se ve sólido.", "Looks solid."),
+            new LocalizedListDto(
+                new[] { "Agregar tests", "Agregar CI" },
+                new[] { "Add tests", "Add CI" }),
+            true);
         var handler = new ReviewRepositoryHandler(
             new FakeProvider(SnapshotFactory.Create("README.md")),
             new AuditEvaluator(),
@@ -66,12 +71,14 @@ public class ReviewRepositoryHandlerTests
         var result = await handler.HandleAsync("rockyet12/sample");
 
         Assert.True(result.Ai.Enabled);
-        Assert.Equal("Looks solid.", result.Ai.Summary);
-        Assert.Equal(2, result.Ai.Priorities.Count);
+        Assert.Equal("Se ve sólido.", result.Ai.Summary.Es);
+        Assert.Equal("Looks solid.", result.Ai.Summary.En);
+        Assert.Equal(2, result.Ai.Priorities.Es.Count);
+        Assert.Equal(2, result.Ai.Priorities.En.Count);
     }
 
     [Fact]
-    public async Task Maps_every_finding_into_the_dto()
+    public async Task Maps_every_finding_into_the_dto_with_both_languages()
     {
         var handler = new ReviewRepositoryHandler(
             new FakeProvider(SnapshotFactory.Create("src/a.cs")),
@@ -83,8 +90,11 @@ public class ReviewRepositoryHandlerTests
         Assert.NotEmpty(result.Findings);
         Assert.All(result.Findings, f =>
         {
-            Assert.False(string.IsNullOrWhiteSpace(f.Title));
-            Assert.False(string.IsNullOrWhiteSpace(f.Recommendation));
+            Assert.False(string.IsNullOrWhiteSpace(f.Title.Es));
+            Assert.False(string.IsNullOrWhiteSpace(f.Title.En));
+            Assert.False(string.IsNullOrWhiteSpace(f.Recommendation.Es));
+            Assert.False(string.IsNullOrWhiteSpace(f.Recommendation.En));
+            Assert.NotEqual(f.Title.Es, f.Title.En);
         });
     }
 }

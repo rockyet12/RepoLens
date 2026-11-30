@@ -9,6 +9,8 @@
 
 Paste a repository URL and get a deterministic 0–100 score across six dimensions, with a concrete list of what to fix next.
 
+The web app is fully bilingual (Spanish and English): the interface, the findings, and the AI summary all switch language in place, with no extra request.
+
 **[English](#english) · [Español](#español)**
 
 ---

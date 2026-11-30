@@ -1,6 +1,9 @@
 import type { ScoreBreakdown } from "../api/client";
+import { useLang } from "../i18n";
 
 export function BreakdownBars({ breakdown }: { breakdown: ScoreBreakdown[] }) {
+  const { pick } = useLang();
+
   return (
     <ul className="space-y-2.5">
       {breakdown.map((row) => {
@@ -10,7 +13,9 @@ export function BreakdownBars({ breakdown }: { breakdown: ScoreBreakdown[] }) {
         return (
           <li key={row.category}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[0.82rem] text-fg">{row.category}</span>
+              <span className="text-[0.82rem] text-fg">
+                {pick({ es: categoryEs[row.category], en: row.category })}
+              </span>
               <span className="font-mono text-[0.68rem] tabular-nums text-muted">
                 {row.earned}
                 <span className="text-muted/50">/{row.max}</span>
@@ -32,3 +37,12 @@ export function BreakdownBars({ breakdown }: { breakdown: ScoreBreakdown[] }) {
     </ul>
   );
 }
+
+const categoryEs: Record<ScoreBreakdown["category"], string> = {
+  Testing: "Tests",
+  Structure: "Estructura",
+  Documentation: "Documentación",
+  Automation: "Automatización",
+  Dependencies: "Dependencias",
+  Hygiene: "Higiene",
+};
