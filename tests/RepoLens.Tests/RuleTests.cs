@@ -107,6 +107,21 @@ public class RuleTests
     }
 
     [Fact]
+    public void HygieneRule_detects_build_artifacts_at_the_repository_root()
+    {
+        var snapshot = SnapshotFactory.Create(
+            ".gitignore",
+            ".editorconfig",
+            "bin/Debug/app.dll",
+            "obj/project.assets.json");
+
+        var outcome = new HygieneRule().Evaluate(snapshot);
+
+        Assert.Contains(outcome.Findings, f => f.Id == "hygiene.build-artifacts");
+        Assert.True(outcome.EarnedPoints < ScoreWeights.HygieneMax);
+    }
+
+    [Fact]
     public void No_rule_ever_exceeds_its_category_maximum()
     {
         var everything = SnapshotFactory.Create(

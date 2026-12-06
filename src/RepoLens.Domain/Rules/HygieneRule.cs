@@ -40,10 +40,14 @@ public sealed class HygieneRule : IAuditRule
                     "Agregá un .editorconfig para mantener el formato consistente.",
                     "Add an .editorconfig to keep formatting consistent.")));
 
+        static bool IsInside(string path, string directory) =>
+            path.StartsWith(directory + "/", StringComparison.OrdinalIgnoreCase) ||
+            path.Contains("/" + directory + "/", StringComparison.OrdinalIgnoreCase);
+
         var noisy = snapshot.Files.Count(f =>
-            f.Path.Contains("node_modules/", StringComparison.OrdinalIgnoreCase) ||
-            f.Path.Contains("/bin/", StringComparison.OrdinalIgnoreCase) ||
-            f.Path.Contains("/obj/", StringComparison.OrdinalIgnoreCase));
+            IsInside(f.Path, "node_modules") ||
+            IsInside(f.Path, "bin") ||
+            IsInside(f.Path, "obj"));
         if (snapshot.FileCount == 0)
         {
             // Nothing to clean up, but nothing earned either.
